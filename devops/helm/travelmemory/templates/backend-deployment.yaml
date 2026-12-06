@@ -22,10 +22,13 @@ spec:
             httpGet: { path: /api/hello, port: 3000 }
             initialDelaySeconds: 15
             periodSeconds: 20
+          # Readiness includes the database (/api/ready), liveness does not (/api/hello):
+          # during a database outage the pods stop receiving traffic but are not restarted.
           readinessProbe:
-            httpGet: { path: /api/hello, port: 3000 }
+            httpGet: { path: /api/ready, port: 3000 }
             initialDelaySeconds: 5
             periodSeconds: 10
+            timeoutSeconds: 3 # the endpoint pings the database with a 2 s limit
           env:
             - name: PORT
               value: "3000"
